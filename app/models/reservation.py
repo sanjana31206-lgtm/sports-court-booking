@@ -52,5 +52,12 @@ class Reservation(Base):
     )
 
     hold_expires_at: Mapped[datetime | None] = mapped_column(
-    DateTime(timezone=True), nullable=True
-)
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    recurring_series_id: Mapped[int | None] = mapped_column(
+        ForeignKey("recurring_series.id"),
+        nullable=True,
+        index=True,
+    )

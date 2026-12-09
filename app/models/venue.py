@@ -1,3 +1,4 @@
+
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -17,4 +18,11 @@ class Venue(Base):
     address: Mapped[str] = mapped_column(
         String(255),
         nullable=False,
+    )
+
+    timezone: Mapped[str] = mapped_column(
+        String(64),
+        nullable=False,
+        default="Asia/Kolkata",
+        server_default="Asia/Kolkata",
     )

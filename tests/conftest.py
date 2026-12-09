@@ -1,11 +1,12 @@
-
+from datetime import time
+from decimal import Decimal
 import pytest
 from fastapi.testclient import TestClient
 
 from app.db.session import SessionLocal, engine
 from app.main import app
 from app.db.dependencies import get_db
-from app.models import Court, Member, Reservation, Venue
+from app.models import Court, Member,PricingRule, RecurringSeries,Reservation, Venue
 
 
 @pytest.fixture
@@ -20,6 +21,8 @@ def db_session():
     try:
         # Clean only the dedicated test database.
         db.query(Reservation).delete()
+        db.query(RecurringSeries).delete()
+        db.query(PricingRule).delete()
         db.query(Court).delete()
         db.query(Venue).delete()
         db.query(Member).delete()
@@ -35,6 +38,23 @@ def db_session():
         )
         db.add_all([member, venue])
         db.flush()
+        
+        db.add_all([
+            PricingRule(
+                venue_id=venue.id,
+                rule_name="Off-peak",
+                local_start_time=time(0, 0),
+                local_end_time=time(18, 0),
+                price_per_hour=Decimal("100.00"),
+            ),
+            PricingRule(
+                venue_id=venue.id,
+                rule_name="Peak",
+                local_start_time=time(18, 0),
+                local_end_time=time(0, 0),
+                price_per_hour=Decimal("200.00"),
+            ),
+        ])
 
         court = Court(
             name="Test Badminton Court",
@@ -49,6 +69,8 @@ def db_session():
     finally:
         db.rollback()
         db.query(Reservation).delete()
+        db.query(RecurringSeries).delete()
+        db.query(PricingRule).delete()
         db.query(Court).delete()
         db.query(Venue).delete()
         db.query(Member).delete()

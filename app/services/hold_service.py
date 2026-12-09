@@ -5,6 +5,7 @@ from decimal import Decimal
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from app.services.pricing_service import calculate_booking_price
 
 from app.models import Court, Member, Reservation
 from app.schemas.hold import HoldCreate
@@ -85,6 +86,13 @@ def create_hold(db: Session, data: HoldCreate) -> Reservation:
             raise ValueError(
                 "This court is not available for the selected time"
             )
+        
+        price = calculate_booking_price(
+            db,
+            data.court_id,
+            data.start_time,
+            data.end_time,
+        )
 
         # 6. Create the temporary hold.
         reservation = Reservation(
@@ -96,7 +104,7 @@ def create_hold(db: Session, data: HoldCreate) -> Reservation:
             hold_expires_at=(
                 now + timedelta(minutes=HOLD_DURATION_MINUTES)
             ),
-            price=Decimal("0.00"),
+            price=price,
         )
 
         db.add(reservation)
